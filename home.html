@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpendWise | Home</title>
+<style>
+    body {
+        margin:0;
+        font-family: Arial, sans-serif;
+        background:#f4f7fb;
+    }
+    header {
+        background:#4facfe;
+        padding:20px;
+        color:white;
+        text-align:center;
+        font-size:26px;
+        font-weight:bold;
+    }
+    .container {
+        padding:20px;
+        display:flex;
+        justify-content:center;
+    }
+    .buttons {
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(120px,1fr));
+        gap:15px;
+        width:100%;
+        max-width:900px;
+    }
+    .btn-card {
+        background:white;
+        padding:25px 15px;
+        border-radius:15px;
+        text-align:center;
+        font-size:18px;
+        font-weight:bold;
+        color:#333;
+        cursor:pointer;
+        box-shadow:0 10px 25px rgba(0,0,0,0.1);
+        transition:0.2s;
+    }
+    .btn-card:hover {
+        transform:translateY(-3px);
+        box-shadow:0 15px 30px rgba(0,0,0,0.15);
+    }
+    .spend {border-top:5px solid #ff6b6b;}
+    .income {border-top:5px solid #51cf66;}
+    .loan {border-top:5px solid #ffd43b;}
+    .lego {border-top:5px solid #1c7ed6; background:#f0f7ff;}
+    .compare {border-top:5px solid #845ef7; background:#f3f0ff;}
+</style>
+</head>
+<body>
+<header>SpendWise</header>
+<div class="container">
+    <div class="buttons">
+        <div class="btn-card spend" onclick="goSpend()">Spend</div>
+        <div class="btn-card income" onclick="goIncome()">Income</div>
+        <div class="btn-card loan" onclick="goLoan()">Loan</div>
+        <div class="btn-card lego" onclick="goLego()">LEGO</div>
+        <div class="btn-card compare" onclick="goCompare()">Compare</div>
+    </div>
+</div>
+
+<script>
+function goSpend(){window.location.href="spend.html";}
+function goIncome(){window.location.href="income.html";}
+function goLoan(){window.location.href="loan.html";}
+function goLego(){window.location.href="lego.html";}
+function goCompare(){window.location.href="compare.html";}
+</script>
+</body>
+</html>

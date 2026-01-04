@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SpendWise | Loan</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        header {
+            background: #ffd43b;
+            padding: 18px;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            background: #ffd43b;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #fcc419;
+        }
+
+        .loan-list {
+            margin-top: 30px;
+        }
+
+        .loan-card {
+            background: #fff9db;
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .loan-card input {
+            margin-top: 8px;
+        }
+
+        .loan-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .loan-actions button {
+            width: 50%;
+            font-size: 16px;
+        }
+
+        .delete {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .delete:hover {
+            background: #fa5252;
+        }
+
+        .back {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .back button {
+            background: #4facfe;
+            color: white;
+        }
+
+        canvas {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>Loan Manager</header>
+
+<div class="container">
+    <h2>Add New Loan</h2>
+
+    <label>Loan Name</label>
+    <input type="text" id="loanName" placeholder="e.g. Home Loan">
+
+    <label>Loan Amount (₹)</label>
+    <input type="number" id="loanAmount">
+
+    <label>Interest Rate (% per year)</label>
+    <input type="number" id="interestRate">
+
+    <label>Time Period (Months)</label>
+    <input type="number" id="months">
+
+    <button onclick="addLoan()">Calculate & Save Loan</button>
+
+    <div class="loan-list" id="loanList"></div>
+
+    <div class="back">
+        <button onclick="goHome()">⬅ Back to Home</button>
+    </div>
+</div>
+
+<script>
+    function addLoan() {
+        let name = document.getElementById("loanName").value;
+        let amount = parseFloat(document.getElementById("loanAmount").value);
+        let rate = parseFloat(document.getElementById("interestRate").value) / 12 / 100;
+        let months = parseInt(document.getElementById("months").value);
+
+        if (!name || !amount || !rate || !months) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        let emi = (amount * rate * Math.pow(1 + rate, months)) /
+                  (Math.pow(1 + rate, months) - 1);
+        emi = emi.toFixed(2);
+
+        let card = document.createElement("div");
+        card.className = "loan-card";
+
+        // Initialize payment
+        let paidAmount = 0;
+        let remainingAmount = amount;
+
+        card.innerHTML = `
+            <strong>${name}</strong><br><br>
+            Loan Amount: ₹${amount}<br>
+            EMI: ₹${emi} / month<br>
+            Duration: ${months} months<br>
+            Remaining: ₹<span class="remaining">${remainingAmount.toFixed(2)}</span><br><br>
+
+            <label>Money Paid This Month (₹)</label>
+            <input type="number" placeholder="Enter amount paid">
+
+            <div class="loan-actions">
+                <button onclick="savePayment(this)">Save Payment</button>
+                <button class="delete" onclick="deleteLoan(this)">Clean Loan</button>
+            </div>
+
+            <canvas></canvas>
+        `;
+
+        document.getElementById("loanList").appendChild(card);
+
+        // Initialize chart
+        const ctx = card.querySelector("canvas").getContext("2d");
+        const chart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Paid', 'Pending'],
+                datasets: [{
+                    data: [paidAmount, remainingAmount],
+                    backgroundColor: ['#51cf66', '#ff6b6b']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Store chart and amounts in card for reference
+        card.paidAmount = paidAmount;
+        card.remainingAmount = remainingAmount;
+        card.chart = chart;
+
+        // Reset form
+        document.getElementById("loanName").value = "";
+        document.getElementById("loanAmount").value = "";
+        document.getElementById("interestRate").value = "";
+        document.getElementById("months").value = "";
+    }
+
+    function savePayment(btn) {
+        let card = btn.closest(".loan-card");
+        let input = card.querySelector("input");
+        let val = parseFloat(input.value);
+
+        if (!val || val <= 0) return;
+
+        card.paidAmount += val;
+        card.remainingAmount = Math.max(0, card.remainingAmount - val);
+        card.querySelector(".remaining").innerText = card.remainingAmount.toFixed(2);
+
+        // Update chart
+        card.chart.data.datasets[0].data = [card.paidAmount, card.remainingAmount];
+        card.chart.update();
+
+        input.value = "";
+    }
+
+    function deleteLoan(btn) {
+        if (confirm("Are you sure you want to remove this loan?")) {
+            btn.closest(".loan-card").remove();
+        }
+    }
+
+    function goHome() {
+        window.location.href = "home.html";
+    }
+</script>
+
+</body>
+</html>

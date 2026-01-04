@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SpendWise | LEGO</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        header {
+            background: #1c7ed6;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .balance {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1c7ed6;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .add {
+            background: #51cf66;
+        }
+
+        .spend {
+            background: #ff6b6b;
+        }
+
+        .clear {
+            background: #ffa94d;
+        }
+
+        .back {
+            background: #868e96;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .plus {
+            color: green;
+            font-weight: bold;
+        }
+
+        .minus {
+            color: red;
+            font-weight: bold;
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>LEGO Savings – SpendWise</header>
+
+<div class="container">
+    <div class="card">
+        <h2>LEGO Wallet</h2>
+        <div class="balance">₹ <span id="balance">0</span></div>
+
+        <input type="number" id="amount" placeholder="Enter amount">
+
+        <button class="add" onclick="addMoney()">Add to LEGO Savings</button>
+        <button class="spend" onclick="spendMoney()">Spend from LEGO</button>
+        <button class="clear" onclick="clearLego()">Clear LEGO Data</button>
+
+        <canvas id="legoChart"></canvas>
+
+        <ul id="history"></ul>
+
+        <button class="back" onclick="goHome()">Back to Home</button>
+    </div>
+</div>
+
+<script>
+    let balance = parseInt(localStorage.getItem("legoBalance")) || 0;
+    let spent = parseInt(localStorage.getItem("legoSpent")) || 0;
+    let history = JSON.parse(localStorage.getItem("legoHistory")) || [];
+
+    const balanceEl = document.getElementById("balance");
+    const historyEl = document.getElementById("history");
+
+    const ctx = document.getElementById("legoChart").getContext("2d");
+    let chart = new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: ["Available Savings", "Spent"],
+            datasets: [{
+                data: [balance, spent],
+                backgroundColor: ["#51cf66", "#ff6b6b"]
+            }]
+        }
+    });
+
+    function updateChart() {
+        chart.data.datasets[0].data = [balance, spent];
+        chart.update();
+    }
+
+    function updateUI() {
+        balanceEl.innerText = balance;
+        historyEl.innerHTML = "";
+
+        history.forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = item;
+            historyEl.appendChild(li);
+        });
+
+        localStorage.setItem("legoBalance", balance);
+        localStorage.setItem("legoSpent", spent);
+        localStorage.setItem("legoHistory", JSON.stringify(history));
+
+        updateChart();
+    }
+
+    function addMoney() {
+        const amount = parseInt(document.getElementById("amount").value);
+        if (!amount || amount <= 0) return;
+
+        balance += amount;
+        history.unshift(`<span class="plus">+ ₹${amount}</span> added to savings`);
+        updateUI();
+        document.getElementById("amount").value = "";
+    }
+
+    function spendMoney() {
+        const amount = parseInt(document.getElementById("amount").value);
+        if (!amount || amount <= 0) return;
+
+        if (amount > balance) {
+            alert("Not enough LEGO savings!");
+            return;
+        }
+
+        balance -= amount;
+        spent += amount;
+        history.unshift(`<span class="minus">- ₹${amount}</span> spent on LEGO`);
+        updateUI();
+        document.getElementById("amount").value = "";
+    }
+
+    function clearLego() {
+        if (confirm("Delete LEGO balance and history?")) {
+            balance = 0;
+            spent = 0;
+            history = [];
+            localStorage.clear();
+            updateUI();
+        }
+    }
+
+    function goHome() {
+        window.location.href = "home.html";
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>

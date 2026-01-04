@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SpendWise | Income</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        header {
+            background: #51cf66;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .total {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #51cf66;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .add {
+            background: #51cf66;
+        }
+
+        .clear {
+            background: #ffa94d;
+        }
+
+        .back {
+            background: #868e96;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>Income – SpendWise</header>
+
+<div class="container">
+    <div class="card">
+        <h2>Income Tracker</h2>
+        <div class="total">₹ <span id="total">0</span></div>
+
+        <input type="number" id="amount" placeholder="Income amount">
+        <input type="text" id="source" placeholder="Income source (Salary, Business, etc.)">
+
+        <button class="add" onclick="addIncome()">Add Income</button>
+        <button class="clear" onclick="clearIncome()">Clear Income Data</button>
+
+        <ul id="history"></ul>
+
+        <button class="back" onclick="goHome()">Back to Home</button>
+    </div>
+</div>
+
+<script>
+    let total = parseInt(localStorage.getItem("incomeTotal")) || 0;
+    let history = JSON.parse(localStorage.getItem("incomeHistory")) || [];
+
+    const totalEl = document.getElementById("total");
+    const historyEl = document.getElementById("history");
+
+    function updateUI() {
+        totalEl.innerText = total;
+        historyEl.innerHTML = "";
+
+        history.forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = item;
+            historyEl.appendChild(li);
+        });
+
+        localStorage.setItem("incomeTotal", total);
+        localStorage.setItem("incomeHistory", JSON.stringify(history));
+    }
+
+    function addIncome() {
+        const amount = parseInt(document.getElementById("amount").value);
+        const source = document.getElementById("source").value;
+
+        if (!amount || amount <= 0) return;
+
+        total += amount;
+        history.unshift(`₹${amount} – ${source || "Unknown source"}`);
+        updateUI();
+
+        document.getElementById("amount").value = "";
+        document.getElementById("source").value = "";
+    }
+
+    function clearIncome() {
+        if (confirm("Delete all income data?")) {
+            total = 0;
+            history = [];
+            localStorage.removeItem("incomeTotal");
+            localStorage.removeItem("incomeHistory");
+            updateUI();
+        }
+    }
+
+    function goHome() {
+        window.location.href = "home.html";
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>

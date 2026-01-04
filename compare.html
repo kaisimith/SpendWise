@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SpendWise | Compare</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        header {
+            background: #845ef7;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .row {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .income {
+            color: #51cf66;
+            font-weight: bold;
+        }
+
+        .spend {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .result {
+            font-size: 20px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #868e96;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>Income vs Spend – SpendWise</header>
+
+<div class="container">
+    <div class="card">
+        <div class="row income">Income: ₹ <span id="income">0</span></div>
+        <div class="row spend">Spend: ₹ <span id="spend">0</span></div>
+
+        <div class="result" id="result"></div>
+
+        <canvas id="compareChart"></canvas>
+
+        <button onclick="goHome()">Back to Home</button>
+    </div>
+</div>
+
+<script>
+    const income = parseInt(localStorage.getItem("incomeTotal")) || 0;
+    const spend = parseInt(localStorage.getItem("spendTotal")) || 0;
+
+    document.getElementById("income").innerText = income;
+    document.getElementById("spend").innerText = spend;
+
+    const resultEl = document.getElementById("result");
+    const diff = income - spend;
+
+    if (diff > 0) {
+        resultEl.innerText = "Savings: ₹ " + diff;
+        resultEl.style.color = "#51cf66";
+    } else if (diff < 0) {
+        resultEl.innerText = "Overspent: ₹ " + Math.abs(diff);
+        resultEl.style.color = "#ff6b6b";
+    } else {
+        resultEl.innerText = "Balanced";
+        resultEl.style.color = "#845ef7";
+    }
+
+    const ctx = document.getElementById("compareChart").getContext("2d");
+    new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: ["Income", "Spend"],
+            datasets: [{
+                data: [income, spend],
+                backgroundColor: ["#51cf66", "#ff6b6b"]
+            }]
+        }
+    });
+
+    function goHome() {
+        window.location.href = "home.html";
+    }
+</script>
+
+</body>
+</html>
