@@ -1,103 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpendWise | Spend</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-body {margin:0;font-family:Arial,sans-serif;background:#f4f7fb;}
-header{background:#ffd43b;padding:20px;text-align:center;font-size:24px;font-weight:bold;color:#333;}
-.container{width:95%;max-width:750px;margin:20px auto;background:white;padding:20px;border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,0.1);}
-h2{text-align:center;margin-bottom:15px;}
-input, select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;}
-button{width:100%;padding:12px;margin-top:10px;font-size:16px;font-weight:bold;background:#ffd43b;border:none;border-radius:10px;cursor:pointer;}
-button:hover{background:#fcc419;}
-.entry-card{background:#fff9db;padding:15px;border-radius:14px;margin-bottom:20px;box-shadow:0 5px 15px rgba(0,0,0,0.08);}
-#spend-chart{margin-top:20px;}
-.tab-bar{position:fixed;width:100%;bottom:0;left:0;background:#fff;display:flex;justify-content:space-around;box-shadow:0 -2px 10px rgba(0,0,0,0.15);z-index:1000;padding:8px 0;}
-.tab{flex:1;text-align:center;font-weight:bold;padding:10px 0;cursor:pointer;font-size:14px;transition:background 0.2s;}
-.tab:hover{background:#f0f0f0;border-radius:8px;}
-@media screen and (min-width:600px){.tab-bar{top:0;bottom:auto;}}
-</style>
+    <meta charset="UTF-8">
+    <title>SpendWise | Spend</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        header {
+            background: #ff6b6b;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .total {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ff6b6b;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .add {
+            background: #ff6b6b;
+        }
+
+        .clear {
+            background: #ffa94d;
+        }
+
+        .back {
+            background: #868e96;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+    </style>
 </head>
+
 <body>
-<header>SpendWise | Spend</header>
+
+<header>Spend – SpendWise</header>
+
 <div class="container">
-<h2>Add Spend</h2>
-<input type="text" id="spend-source" placeholder="Source (Dmart, LEGO, etc.)">
-<input type="number" id="spend-amount" placeholder="Amount">
-<button onclick="addSpend()">Add Spend</button>
+    <div class="card">
+        <h2>Daily Expenses</h2>
+        <div class="total">₹ <span id="total">0</span></div>
 
-<div id="spend-list"></div>
-<canvas id="spend-chart"></canvas>
-</div>
+        <input type="number" id="amount" placeholder="Amount spent">
+        <input type="text" id="note" placeholder="Expense note (e.g. Grocery)">
 
-<div class="tab-bar">
-  <div class="tab" onclick="goSpend()">Spend</div>
-  <div class="tab" onclick="goIncome()">Income</div>
-  <div class="tab" onclick="goLego()">LEGO</div>
-  <div class="tab" onclick="goCompare()">Compare</div>
-  <div class="tab" onclick="goHome()">Home</div>
+        <button class="add" onclick="addSpend()">Add Expense</button>
+        <button class="clear" onclick="clearSpend()">Clear Spend Data</button>
+
+        <ul id="history"></ul>
+
+        <button class="back" onclick="goHome()">Back to Home</button>
+    </div>
 </div>
 
 <script>
-// ====== Persistent Spend Data ======
-let spends = JSON.parse(localStorage.getItem("spends")) || [];
+    let total = parseInt(localStorage.getItem("spendTotal")) || 0;
+    let history = JSON.parse(localStorage.getItem("spendHistory")) || [];
 
-// ====== Add Spend ======
-function addSpend() {
-    const source = document.getElementById("spend-source").value.trim();
-    const amount = parseFloat(document.getElementById("spend-amount").value);
-    if(!source || isNaN(amount) || amount<=0){alert("Enter valid data"); return;}
-    const today = new Date();
-    const dateStr = `${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}`;
-    spends.push({amount, date: dateStr, source});
-    localStorage.setItem("spends", JSON.stringify(spends));
-    document.getElementById("spend-source").value="";
-    document.getElementById("spend-amount").value="";
-    displaySpends();
-}
+    const totalEl = document.getElementById("total");
+    const historyEl = document.getElementById("history");
 
-// ====== Display Spends ======
-function displaySpends() {
-    const spendList = document.getElementById("spend-list");
-    spendList.innerHTML="";
-    spends.forEach((s,i)=>{
-        spendList.innerHTML+=`
-        <div class="entry-card">
-            <p>Source: ${s.source}</p>
-            <p>Amount: ₹${s.amount}</p>
-            <p>Date: ${s.date}</p>
-            <button onclick="removeSpend(${i})">Remove</button>
-        </div>`;
-    });
-    updateChart();
-}
+    function updateUI() {
+        totalEl.innerText = total;
+        historyEl.innerHTML = "";
 
-// ====== Remove Spend ======
-function removeSpend(index){
-    spends.splice(index,1);
-    localStorage.setItem("spends",JSON.stringify(spends));
-    displaySpends();
-}
+        history.forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = item;
+            historyEl.appendChild(li);
+        });
 
-// ====== Chart ======
-function updateChart(){
-    const ctx = document.getElementById("spend-chart").getContext("2d");
-    const labels = spends.map(s=>s.date+" | "+s.source);
-    const data = spends.map(s=>s.amount);
-    if(window.spendChart) window.spendChart.destroy();
-    window.spendChart = new Chart(ctx,{
-        type:'bar',
-        data:{labels,datasets:[{label:'Spend',data,backgroundColor:'#ff6b6b'}]},
-        options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
-    });
-}
+        localStorage.setItem("spendTotal", total);
+        localStorage.setItem("spendHistory", JSON.stringify(history));
+    }
 
-// ====== Navigation ======
-function goSpend(){window.location.href="spend.html";}
-function goIncome(){window.location.href="income.html";}
-function goLego(){window.location.href="lego.html";}
+    function addSpend() {
+        const amount = parseInt(document.getElementById("amount").value);
+        const note = document.getElementById("note").value;
+
+        if (!amount || amount <= 0) return;
+
+        total += amount;
+        history.unshift(`₹${amount} – ${note || "No note"}`);
+        updateUI();
+
+        document.getElementById("amount").value = "";
+        document.getElementById("note").value = "";
+    }
+
+    function clearSpend() {
+        if (confirm("Delete all spend history?")) {
+            total = 0;
+            history = [];
+            localStorage.removeItem("spendTotal");
+            localStorage.removeItem("spendHistory");
+            updateUI();
+        }
+    }
+
+    function goHome() {
+        window.location.href = "home.html";
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
+
 
 
